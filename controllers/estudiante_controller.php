@@ -6,35 +6,40 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 require_once '../config/database.php'; // Conexión a la BD
-
+require_once '../models/Estudiante.php';
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     
-   
-    $codigo = $_POST['codigo'];
-    $nombres = $_POST['nombres'];
-    $apellidos = $_POST['apellidos'];
-    $carrera = $_POST['carrera'];
+    $estudiante = new Estudiante($pdo);
+    $estudiante->codigo = $_POST['codigo'];
+    $estudiante->nombres = $_POST['nombres'];
+    $estudiante->apellidos = $_POST['apellidos'];
+    $estudiante->carrera = $_POST['carrera'];
     $action = $_POST['action'];
 
     try {
         if ($action == 'create') {
-           
-            $sql = "INSERT INTO estudiantes (codigo, nombres, apellidos, carrera) VALUES (?, ?, ?, ?)";
-            $stmt = $pdo->prepare($sql);
-            $stmt->execute([$codigo, $nombres, $apellidos, $carrera]);
+            if ($estudiante->create()) {
+                // Éxito
+            } else {
+                echo "Error al crear estudiante.";
+                die();
+            }
             
         } elseif ($action == 'update') {
            
-            $id = $_POST['id']; 
-            $sql = "UPDATE estudiantes SET codigo = ?, nombres = ?, apellidos = ?, carrera = ? WHERE id = ?";
-            $stmt = $pdo->prepare($sql);
-            $stmt->execute([$codigo, $nombres, $apellidos, $carrera, $id]);
+            $estudiante->id = $_POST['id']; 
+            if ($estudiante->update()) {
+                // Éxito
+            } else {
+                echo "Error al actualizar estudiante.";
+                die();
+            }
         }
         
     } catch (PDOException $e) {
         
-        echo "Error al guardar estudiante: " . $e->getMessage();
+        echo "Error en la base de datos: " . $e->getMessage();
        
         die();
     }
@@ -43,17 +48,20 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
 elseif (isset($_GET['action']) && $_GET['action'] == 'delete') {
     
-    
-    $id = $_GET['id']; 
+    $estudiante = new Estudiante($pdo);
+    $estudiante->id = $_GET['id']; 
     
     try {
-        $sql = "DELETE FROM estudiantes WHERE id = ?";
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute([$id]);
+        if ($estudiante->delete()) {
+            // Éxito
+        } else {
+            echo "Error al eliminar estudiante.";
+            die();
+        }
         
     } catch (PDOException $e) {
        
-        echo "Error al eliminar estudiante: " . $e->getMessage();
+        echo "Error en la base de datos: " . $e->getMessage();
         
         die();
     }

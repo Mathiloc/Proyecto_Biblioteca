@@ -9,33 +9,32 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 require_once '../config/database.php'; 
-
+require_once '../models/Computadora.php';
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     
-    
-    $codigo_pc = $_POST['codigo_pc'];
-    $ubicacion = $_POST['ubicacion'];
-    $estado = $_POST['estado'];
+    $computadora = new Computadora($pdo);
+    $computadora->codigoPc = $_POST['codigo_pc'];
+    $computadora->ubicacion = $_POST['ubicacion'];
+    $computadora->estado = $_POST['estado'];
     $action = $_POST['action'];
 
     try {
         if ($action == 'create') {
-            
-            $sql = "INSERT INTO computadoras (codigo_pc, ubicacion, estado) VALUES (?, ?, ?)";
-            $stmt = $pdo->prepare($sql);
-            $stmt->execute([$codigo_pc, $ubicacion, $estado]);
+            if (!$computadora->create()) {
+                throw new Exception("Error al crear computadora.");
+            }
             
         } elseif ($action == 'update') {
             
-            $id = $_POST['id'];
-            $sql = "UPDATE computadoras SET codigo_pc = ?, ubicacion = ?, estado = ? WHERE id = ?";
-            $stmt = $pdo->prepare($sql);
-            $stmt->execute([$codigo_pc, $ubicacion, $estado, $id]);
+            $computadora->id = $_POST['id'];
+            if (!$computadora->update()) {
+                throw new Exception("Error al actualizar computadora.");
+            }
         }
         
-    } catch (PDOException $e) {
-        echo "Error al guardar computadora: " . $e->getMessage();
+    } catch (Exception $e) {
+        echo "Error: " . $e->getMessage();
         die();
     }
 
@@ -43,16 +42,17 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
 elseif (isset($_GET['action']) && $_GET['action'] == 'delete') {
     
-    $id = $_GET['id'];
+    $computadora = new Computadora($pdo);
+    $computadora->id = $_GET['id'];
     
     try {
-        $sql = "DELETE FROM computadoras WHERE id = ?";
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute([$id]);
+        if (!$computadora->delete()) {
+            throw new Exception("Error al eliminar computadora.");
+        }
         
-    } catch (PDOException $e) {
+    } catch (Exception $e) {
         
-        echo "Error al eliminar computadora: " . $e->getMessage();
+        echo "Error: " . $e->getMessage();
         die();
     }
 }
