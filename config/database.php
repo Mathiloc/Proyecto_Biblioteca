@@ -1,10 +1,10 @@
 
 <?php
 
-$host = 'localhost';
+$host = 'localhost:3306';
 $db_name = 'biblioteca'; 
-$username = 'root';
-$password = '';
+$username = 'biblio_admin';
+$password = 'losGalactus0@';
 
 
 try {

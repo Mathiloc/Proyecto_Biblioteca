@@ -3,7 +3,7 @@ session_start();
 
 
 require_once '../config/database.php'; 
-
+require_once '../models/Usuario.php';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     
@@ -11,20 +11,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $password_ingresada = $_POST['password'];
 
     try {
-        
-        $stmt = $pdo->prepare("SELECT * FROM usuarios WHERE usuario = ?");
-        $stmt->execute([$usuario]);
-        $user = $stmt->fetch();
+        $userModel = new Usuario($pdo);
+        $userModel->usuario = $usuario;
+        $userModel->password = $password_ingresada;
 
+        $user = $userModel->login();
       
-        if ($user && password_verify($password_ingresada, $user['password'])) {
-            
+        if ($user) {
             
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['user_usuario'] = $user['usuario'];
             $_SESSION['user_nombre'] = $user['nombre_completo'];
             $_SESSION['user_rol'] = $user['rol'];
-            
             
             header("Location: ../views/dashboard.php");
             exit;
